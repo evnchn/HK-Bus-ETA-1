@@ -463,7 +463,7 @@ fun SearchInterface(instance: AppActiveContext, visible: Boolean, isChangingPage
                         Box(modifier = Modifier.weight(1F)) { KeyboardButton(instance, '<', Color.Red, persistentListOf(PlatformIcons.AutoMirrored.Outlined.Backspace.asImmutableState()), onClick) }
                     }
                     Box (
-                        modifier = Modifier.weight(1.2F),
+                        modifier = Modifier.weight(1.6F),
                         contentAlignment = Alignment.TopCenter
                     ) {
                         val scroll = rememberScrollState()
@@ -481,16 +481,17 @@ fun SearchInterface(instance: AppActiveContext, visible: Boolean, isChangingPage
                                 .padding(horizontal = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(spacing - 3.dp)
                         ) {
-                            for (alphabet in 'A'..'Z') {
-                                if (possibleValues.contains(alphabet)) {
-                                    Box(modifier = Modifier.heightIn(max = keyHeight.equivalentDp * 0.95F)) {
-                                        KeyboardButton(instance, alphabet, onClick)
+                            for (row in (('A'..'Z') + '*').filter { possibleValues.contains(it) }.chunked(2)) {
+                                Row(
+                                    modifier = Modifier.heightIn(max = keyHeight.equivalentDp * 0.95F),
+                                    horizontalArrangement = Arrangement.spacedBy(spacing - 3.dp)
+                                ) {
+                                    for (key in row) {
+                                        Box(modifier = Modifier.weight(1F)) { KeyboardButton(instance, key, onClick) }
                                     }
-                                }
-                            }
-                            if (possibleValues.contains('*')) {
-                                Box(modifier = Modifier.heightIn(max = keyHeight.equivalentDp * 0.95F)) {
-                                    KeyboardButton(instance, '*', onClick)
+                                    if (row.size == 1) {
+                                        Spacer(modifier = Modifier.weight(1F))
+                                    }
                                 }
                             }
                         }
@@ -547,7 +548,7 @@ fun KeyboardButton(instance: AppActiveContext, content: Char, color: Color, icon
             }
         },
         modifier = Modifier
-            .applyIf(content.isLetter() || content == '!') { heightIn(max = 47.5F.dp) }
+            .applyIf(content.isLetter() || content == '!' || content == '*') { heightIn(max = 47.5F.dp) }
             .fillMaxSize(),
         enabled = enabled,
         colors = ButtonDefaults.filledTonalButtonColors(containerColor = if (Shared.theme.isDarkMode) Color.DarkGray else Color.White),
